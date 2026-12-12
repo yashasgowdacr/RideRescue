@@ -190,4 +190,63 @@ See:
 ## Code0 Documentation
 
 The Code0 development logs document five development activities, including backend architecture, authentication, frontend/backend integration, browser location, and duplicate-request prevention. They record how Code0 assisted, what was independently verified, and the final outcome.
+
+## AI Development Experience — Code0
+
+Code0 was used as an AI development assistant inside Visual Studio Code. It helped inspect the repository, explain existing code, identify integration problems, suggest implementation approaches, and review the result. All suggested changes were independently checked through source review, API testing, syntax checks, and frontend builds.
+
+### Specific Code0 Development Tasks
+
+1. **Backend architecture and MongoDB integration**
+   - Reviewed the Express, Mongoose, route, controller, model, middleware, and service structure.
+   - Independently verified MongoDB connection and API startup.
+
+2. **Authentication and role-based authorization**
+   - Reviewed JWT authentication, bcrypt password hashing, protected routes, and customer/mechanic permissions.
+   - Independently verified registration, login, protected endpoints, and role restrictions.
+
+3. **Frontend/backend integration and CORS debugging**
+   - Investigated the origin mismatch between Vite and Express.
+   - Independently tested the API with local development origins and corrected the request-history endpoint contract.
+
+4. **Location and mechanic workflow development**
+   - Assisted with browser geolocation, address lookup, mechanic availability, nearby-mechanic cards, and profile details.
+   - Independently verified the frontend build and the location/request workflow.
+
+5. **Testing and quality improvements**
+   - Assisted with duplicate-submit prevention, ratings/reviews, rate limiting, audit logging, refresh sessions, and Playwright smoke-test setup.
+   - Independently verified backend syntax, frontend production builds, Postman results, and Playwright test discovery.
+
+## Screenshots and Demonstration Evidence
+
+### API Test Results
+
+The saved Postman workflow reports 30 passed and 0 failed tests:
+
+![Postman API test results](screenshots/postman-test-results.svg)
+
+### Code0 Development Evidence
+
+![Code0 CORS debugging](screenshots/stage2-code0-112739.png)
+
+![Code0 terminal/debugging evidence](screenshots/stage2-code0-112714.png)
+
+### Documented UI Issue
+
+![Code0 robot edge flicker](screenshots/code0-robot-edge-flicker.png)
+
+### Complete Screenshot Set
+
+- [Project structure](screenshots/project-structure.png)
+- [Stage 1 Code0 screenshot 1](screenshots/stage1-code0-103507.png)
+- [Stage 1 Code0 screenshot 2](screenshots/stage1-code0-103821.png)
+- [Stage 1 Code0 screenshot 3](screenshots/stage1-code0-103828.png)
+- [Stage 1 Code0 screenshot 4](screenshots/stage1-code0-103834.png)
+- [Stage 2 Code0 screenshot 1](screenshots/stage2-code0-112714.png)
+- [Stage 2 Code0 screenshot 2](screenshots/stage2-code0-112739.png)
+- [Stage 2 Code0 screenshot 3](screenshots/stage2-code0-112746.png)
+- [Code0 robot edge-flicker issue](screenshots/code0-robot-edge-flicker.png)
+- [Postman test results](screenshots/postman-test-results.svg)
+
+The screenshots demonstrate the Code0-assisted development process, debugging activity, test-result evidence, and the documented Code0 UI issue.
 please find all related documentation of code0 in folder docs/stage1 / stage 2 with all nessary screen shots
