@@ -1,0 +1,188 @@
+# RideRescue — Smart Roadside Assistance and Mechanic Finder
+
+> Stranded on the road? Help is on the way.
+
+RideRescue is a MERN application that connects drivers with nearby roadside-assistance mechanics. Customers manage vehicles, create assistance requests, follow service progress, and rate completed services. Mechanics manage availability, discover requests within their workflow, accept jobs, update service status, and maintain their service profile.
+
+## Problem and Objectives
+
+Vehicle breakdowns can leave drivers searching for suitable help in unfamiliar locations. RideRescue provides a structured workflow for requesting assistance and connecting customers with available mechanics.
+
+The application supports:
+
+- Customer and mechanic registration/login.
+- JWT authentication and role-based access.
+- Vehicle management.
+- Browser location and manual address-based assistance requests.
+- Nearby mechanic discovery using MongoDB geospatial queries.
+- Mechanic availability and service categories.
+- Request acceptance and service-status progression.
+- Customer ratings and reviews after completed services.
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| MongoDB Atlas | Data storage and geospatial queries |
+| Mongoose | MongoDB object modeling |
+| Express.js | REST API framework |
+| Node.js | Backend runtime |
+| React | Frontend interface |
+| Vite | Frontend development/build tool |
+| Axios | Frontend API communication |
+| React Router | Client-side navigation |
+| JWT and bcryptjs | Authentication and password security |
+| Postman | API workflow testing |
+| Code0 | Development assistance and code analysis |
+
+## Project Structure
+
+```text
+RideRescue/
+├── BACKEND/
+│   ├── src/config/
+│   ├── src/controllers/
+│   ├── src/middleware/
+│   ├── src/models/
+│   ├── src/routes/
+│   ├── src/services/
+│   ├── src/utils/
+│   ├── .env.example
+│   ├── package.json
+│   └── server.js
+├── FRONTEND/
+│   ├── src/components/
+│   ├── src/context/
+│   ├── src/pages/
+│   ├── src/services/
+│   ├── .env.example
+│   ├── package.json
+│   └── vite.config.js
+├── docs/
+│   ├── STAGE 1/CODE0-DEVELOPMENT-LOG.md
+│   └── STAGE 2/CODE0-FRONTEND-DEVELOPMENT-LOG.md
+├── postman/
+└── RideRescue-Postman-Collection.json
+```
+
+## Setup
+
+### Prerequisites
+
+- Node.js and npm.
+- MongoDB Atlas or local MongoDB.
+- A modern browser with location permission support.
+
+### Backend
+
+```bash
+cd BACKEND
+npm install
+```
+
+Create `BACKEND/.env` from `.env.example`:
+
+```env
+PORT=5000
+NODE_ENV=development
+MONGODB_URI=your_mongodb_connection_string
+JWT_SECRET=your_secure_random_secret
+JWT_EXPIRES_IN=30m
+CLIENT_ORIGIN=http://localhost:5173
+```
+
+Start the API:
+
+```bash
+npm run dev
+```
+
+The API runs at `http://localhost:5000`.
+
+### Frontend
+
+Open another terminal:
+
+```bash
+cd FRONTEND
+npm install
+npm run dev
+```
+
+The frontend runs at `http://localhost:5173`.
+
+## Core Workflows
+
+### Customer
+
+1. Register or sign in.
+2. Add a vehicle.
+3. Create a roadside-assistance request.
+4. Use `Locate me` or enter an address.
+5. Follow request status.
+6. Rate and review completed service.
+
+### Mechanic
+
+1. Register or sign in as a mechanic.
+2. Set availability and share current location.
+3. View available assistance requests.
+4. Accept a request.
+5. Update status: `accepted` → `on_the_way` → `in_progress` → `completed`.
+6. Maintain service categories and years of experience in the profile.
+
+## API Highlights
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/` | API health check |
+| POST | `/api/auth/register` | Register customer or mechanic |
+| POST | `/api/auth/login` | Log in |
+| GET | `/api/auth/me` | Get authenticated user |
+| POST | `/api/vehicles` | Add a vehicle |
+| GET | `/api/vehicles` | List customer vehicles |
+| POST | `/api/requests` | Create assistance request |
+| GET | `/api/requests/my` | Request history |
+| GET | `/api/requests/available` | Mechanic available requests |
+| PATCH | `/api/requests/:id/accept` | Accept a request |
+| PATCH | `/api/requests/:id/status` | Update service status |
+| PATCH | `/api/requests/:id/rating` | Rate completed service |
+| PATCH | `/api/mechanics/availability` | Update availability/location |
+| GET | `/api/mechanics/nearby` | Find mechanics nearby |
+| GET | `/api/mechanics/profile` | Get mechanic profile |
+| PUT | `/api/mechanics/profile` | Update mechanic profile |
+
+Protected endpoints require a JWT Bearer token.
+
+## Validation and Security
+
+- Passwords are hashed with bcryptjs.
+- JWT sessions expire after 30 minutes.
+- Request bodies and route parameters are validated.
+- Role-based middleware protects customer/mechanic actions.
+- General API rate limit: 100 requests per 15 minutes.
+- Authentication rate limit: 10 requests per 15 minutes.
+- CORS is restricted to configured/development origins.
+- Do not commit `.env`, database credentials, or JWT secrets.
+
+## Testing
+
+The saved Postman end-to-end run reports **30 passed and 0 failed** requests. The frontend production build also completes successfully with Vite.
+
+See:
+
+- `docs/STAGE 1/CODE0-DEVELOPMENT-LOG.md`
+- `docs/STAGE 2/CODE0-FRONTEND-DEVELOPMENT-LOG.md`
+- `RideRescue API - End-to-End Test.postman_test_run.json`
+
+## Known Limitations
+
+- Browser location requires user permission.
+- Manual address conversion depends on the geocoding service being reachable.
+- Live GPS tracking, chat, push notifications, payments, ratings analytics, and admin screens are not included beyond the current rating workflow.
+- Automated browser tests have not yet been added.
+- Audit logging and refresh-token/session management are future production improvements.
+
+## Code0 Documentation
+
+The Code0 development logs document five development activities, including backend architecture, authentication, frontend/backend integration, browser location, and duplicate-request prevention. They record how Code0 assisted, what was independently verified, and the final outcome.
