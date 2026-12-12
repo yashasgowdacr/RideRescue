@@ -10,7 +10,10 @@ The deployed frontend is available at **https://ride-rescue-alpha.vercel.app/**.
 
 ### Working Demo Video
 
-[Watch the RideRescue working demo](docs/working-demo.mp4)
+<video controls width="800">
+  <source src="https://github.com/yashasgowdacr/RideRescue/raw/refs/heads/main/docs/working-demo.mp4" type="video/mp4">
+  Your browser does not support embedded video. [Watch the RideRescue working demo](docs/working-demo.mp4).
+</video>
 
 RideRescue is a MERN application that connects drivers with nearby roadside-assistance mechanics. Customers manage vehicles, create assistance requests, follow service progress, and rate completed services. Mechanics manage availability, discover requests within their workflow, accept jobs, update service status, and maintain their service profile.
 
