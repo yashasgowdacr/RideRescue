@@ -8,8 +8,8 @@ async function startServer() {
   try {
     await connectDB();
 
-    const server = app.listen(PORT, () => {
-      console.log(`RideRescue API running on http://localhost:${PORT}`);
+    const server = app.listen(PORT, "0.0.0.0", () => {
+      console.log(`RideRescue API running on port ${PORT}`);
       console.log(`Environment: ${process.env.NODE_ENV || "development"}`);
     });
 
