@@ -3,6 +3,7 @@ import Vehicle from "../models/Vehicle.js";
 import User from "../models/User.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { findNearbyMechanics } from "../services/mechanicMatchingService.js";
+import { recordAudit } from "../utils/audit.js";
 
 export const createRequest = asyncHandler(async (req, res) => {
   const { vehicleId, issueType, description, latitude, longitude, address } = req.body;
@@ -31,6 +32,7 @@ export const createRequest = asyncHandler(async (req, res) => {
     issueType,
     maxDistance: 10000
   });
+  await recordAudit({ req, actor: req.user._id, action: "REQUEST_CREATED", resource: "AssistanceRequest", resourceId: request._id });
 
   res.status(201).json({
     success: true,
@@ -73,6 +75,8 @@ export const getRequestById = asyncHandler(async (req, res) => {
     res.status(404);
     throw new Error("Assistance request not found.");
   }
+
+  await recordAudit({ req, actor: req.user._id, action: "REQUEST_ACCEPTED", resource: "AssistanceRequest", resourceId: request._id });
 
   const isCustomer = request.customer._id.equals(req.user._id);
   const isAssignedMechanic = request.mechanic && request.mechanic._id.equals(req.user._id);
@@ -134,6 +138,7 @@ export const updateRequestStatus = asyncHandler(async (req, res) => {
   request.status = status;
   if (status === "completed") request.completedAt = new Date();
   await request.save();
+  await recordAudit({ req, actor: req.user._id, action: "REQUEST_STATUS_UPDATED", resource: "AssistanceRequest", resourceId: request._id, metadata: { status } });
 
   res.json({ success: true, message: "Request status updated.", request });
 });
@@ -156,6 +161,7 @@ export const cancelRequest = asyncHandler(async (req, res) => {
 
   request.status = "cancelled";
   await request.save();
+  await recordAudit({ req, actor: req.user._id, action: "REQUEST_CANCELLED", resource: "AssistanceRequest", resourceId: request._id });
   res.json({ success: true, message: "Request cancelled.", request });
 });
 
@@ -196,6 +202,7 @@ export const rateRequest = asyncHandler(async (req, res) => {
   mechanic.totalRatings = nextTotal;
   mechanic.averageRating = Number(nextAverage.toFixed(2));
   await mechanic.save();
+  await recordAudit({ req, actor: req.user._id, action: "REQUEST_RATED", resource: "AssistanceRequest", resourceId: request._id, metadata: { rating } });
 
   res.json({ success: true, message: "Rating saved.", rating: request.rating, review: request.review });
 });

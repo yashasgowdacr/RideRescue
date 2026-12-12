@@ -175,13 +175,16 @@ See:
 - `docs/STAGE 2/CODE0-FRONTEND-DEVELOPMENT-LOG.md`
 - `RideRescue API - End-to-End Test.postman_test_run.json`
 
+![Postman test result summary](docs/STAGE%201/postman-test-results.svg)
+
 ## Known Limitations
 
 - Browser location requires user permission.
 - Manual address conversion depends on the geocoding service being reachable.
 - Live GPS tracking, chat, push notifications, payments, ratings analytics, and admin screens are not included beyond the current rating workflow.
-- Automated browser tests have not yet been added.
-- Audit logging and refresh-token/session management are future production improvements.
+- Playwright smoke tests are included; full authenticated workflow coverage should be expanded.
+- Audit logging currently covers authentication events; business-action audit coverage should be expanded.
+- Refresh tokens use an HttpOnly cookie and require production cookie, proxy, and rotation review.
 
 ## Code0 Documentation
 

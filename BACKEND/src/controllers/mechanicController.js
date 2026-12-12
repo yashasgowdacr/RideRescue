@@ -1,6 +1,7 @@
 import User from "../models/User.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { toGeoJSON } from "../utils/geo.js";
+import { recordAudit } from "../utils/audit.js";
 
 export const getMechanicProfile = asyncHandler(async (req, res) => {
   res.json({ success: true, mechanic: req.user });
@@ -21,6 +22,7 @@ export const updateMechanicProfile = asyncHandler(async (req, res) => {
   }
 
   await req.user.save();
+  await recordAudit({ req, actor: req.user._id, action: "MECHANIC_PROFILE_UPDATED", resource: "User", resourceId: req.user._id });
   res.json({ success: true, message: "Mechanic profile updated.", mechanic: req.user });
 });
 
@@ -31,6 +33,7 @@ export const updateAvailability = asyncHandler(async (req, res) => {
     req.user.location = toGeoJSON({ latitude, longitude });
   }
   await req.user.save();
+  await recordAudit({ req, actor: req.user._id, action: "MECHANIC_AVAILABILITY_UPDATED", resource: "User", resourceId: req.user._id, metadata: { isAvailable } });
   res.json({
     success: true,
     message: `Availability set to ${isAvailable ? "available" : "unavailable"}.`,

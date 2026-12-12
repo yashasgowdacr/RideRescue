@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { body } from "express-validator";
-import { register, login, getMe, updateProfile } from "../controllers/authController.js";
+import { register, login, refresh, logout, getMe, updateProfile } from "../controllers/authController.js";
 import { protect } from "../middleware/authMiddleware.js";
 import { validate } from "../middleware/validate.js";
 
@@ -20,6 +20,8 @@ router.post("/login", [
   body("email").isEmail().normalizeEmail(),
   body("password").notEmpty()
 ], validate, login);
+router.post("/refresh", refresh);
+router.post("/logout", logout);
 
 router.get("/me", protect, getMe);
 router.put("/profile", protect, [

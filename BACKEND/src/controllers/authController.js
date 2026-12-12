@@ -2,6 +2,18 @@ import User from "../models/User.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { generateToken } from "../utils/generateToken.js";
 import { toGeoJSON } from "../utils/geo.js";
+import crypto from "node:crypto";
+import { generateRefreshToken } from "../utils/generateToken.js";
+import { recordAudit } from "../utils/audit.js";
+
+const refreshCookieOptions = { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 7 * 24 * 60 * 60 * 1000 };
+
+async function setRefreshCookie(user, res) {
+  const refreshToken = generateRefreshToken();
+  user.refreshTokenHash = crypto.createHash("sha256").update(refreshToken).digest("hex");
+  await user.save({ validateBeforeSave: false });
+  res.cookie("rr_refresh", refreshToken, refreshCookieOptions);
+}
 
 function publicUser(user) {
   const data = user.toObject ? user.toObject() : user;
@@ -39,6 +51,8 @@ export const register = asyncHandler(async (req, res) => {
 
   const user = await User.create(userData);
   const token = generateToken(user._id);
+  await setRefreshCookie(user, res);
+  await recordAudit({ req, actor: user._id, action: "REGISTER", resource: "User", resourceId: user._id });
 
   res.status(201).json({
     success: true,
@@ -57,12 +71,39 @@ export const login = asyncHandler(async (req, res) => {
     throw new Error("Invalid email or password.");
   }
 
+  await setRefreshCookie(user, res);
+  await recordAudit({ req, actor: user._id, action: "LOGIN", resource: "User", resourceId: user._id });
+
   res.status(200).json({
     success: true,
     message: "Login successful.",
     token: generateToken(user._id),
     user: publicUser(user)
   });
+});
+
+export const refresh = asyncHandler(async (req, res) => {
+  const token = req.cookies?.rr_refresh;
+  if (!token) { res.status(401); throw new Error("Refresh session not found."); }
+  const hash = crypto.createHash("sha256").update(token).digest("hex");
+  const user = await User.findOne({ refreshTokenHash: hash }).select("+refreshTokenHash");
+  if (!user) { res.status(401); throw new Error("Refresh session is invalid or expired."); }
+  await setRefreshCookie(user, res);
+  res.json({ success: true, token: generateToken(user._id), user: publicUser(user) });
+});
+
+export const logout = asyncHandler(async (req, res) => {
+  const token = req.cookies?.rr_refresh;
+  if (token) {
+    const hash = crypto.createHash("sha256").update(token).digest("hex");
+    const user = await User.findOne({ refreshTokenHash: hash }).select("+refreshTokenHash");
+    if (user) {
+      await User.updateOne({ _id: user._id }, { $set: { refreshTokenHash: null } });
+      await recordAudit({ req, actor: user._id, action: "LOGOUT", resource: "User", resourceId: user._id });
+    }
+  }
+  res.clearCookie("rr_refresh", refreshCookieOptions);
+  res.json({ success: true, message: "Logged out." });
 });
 
 export const getMe = asyncHandler(async (req, res) => {

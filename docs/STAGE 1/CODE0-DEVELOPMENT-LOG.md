@@ -58,6 +58,8 @@ RideRescue has a working authentication and authorization foundation for custome
 
 The saved Postman end-to-end run reports **30 passed and 0 failed** requests covering authentication, vehicles, assistance requests, mechanic actions, validation, and protected routes.
 
+![Postman API test results](./postman-test-results.svg)
+
 ## Known Backend Limitations
 
 - No refresh-token or session-management flow.

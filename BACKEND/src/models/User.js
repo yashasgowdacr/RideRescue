@@ -27,6 +27,7 @@ const userSchema = new mongoose.Schema({
   specializations: [{ type: String, trim: true }],
   serviceCategories: [{ type: String, trim: true }],
   yearsExperience: { type: Number, min: 0, max: 80, default: 0 },
+  refreshTokenHash: { type: String, select: false, default: null },
   location: { type: pointSchema, default: undefined },
   isAvailable: { type: Boolean, default: false },
   averageRating: { type: Number, min: 0, max: 5, default: 0 },
