@@ -162,8 +162,11 @@ Protected endpoints require a JWT Bearer token.
 - Role-based middleware protects customer/mechanic actions.
 - General API rate limit: 100 requests per 15 minutes.
 - Authentication rate limit: 10 requests per 15 minutes.
+- Playwright smoke tests are included; full authenticated workflow coverage should be expanded.
+- Audit logging currently covers authentication events; business-action audit coverage should be expanded.
+- Refresh tokens use an HttpOnly cookie and require production cookie, proxy, and rotation review.
 - CORS is restricted to configured/development origins.
-- Do not commit `.env`, database credentials, or JWT secrets.
+- Please Do not commit `.env`, database credentials, or JWT secrets(basic things to remeber).
 
 ## Testing
 
@@ -182,10 +185,9 @@ See:
 - Browser location requires user permission.
 - Manual address conversion depends on the geocoding service being reachable.
 - Live GPS tracking, chat, push notifications, payments, ratings analytics, and admin screens are not included beyond the current rating workflow.
-- Playwright smoke tests are included; full authenticated workflow coverage should be expanded.
-- Audit logging currently covers authentication events; business-action audit coverage should be expanded.
-- Refresh tokens use an HttpOnly cookie and require production cookie, proxy, and rotation review.
+
 
 ## Code0 Documentation
 
 The Code0 development logs document five development activities, including backend architecture, authentication, frontend/backend integration, browser location, and duplicate-request prevention. They record how Code0 assisted, what was independently verified, and the final outcome.
+please find all related documentation of code0 in folder docs/stage1 / stage 2 with all nessary screen shots
