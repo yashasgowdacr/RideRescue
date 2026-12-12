@@ -58,9 +58,9 @@ RideRescue/
 │   ├── .env.example
 │   ├── package.json
 │   └── vite.config.js
-├── docs/
-│   ├── STAGE 1/CODE0-DEVELOPMENT-LOG.md
-│   └── STAGE 2/CODE0-FRONTEND-DEVELOPMENT-LOG.md
+├── screenshots/
+│   ├── postman-test-results.svg
+│   └── Code0 and project evidence images
 ├── postman/
 └── RideRescue-Postman-Collection.json
 ```
@@ -172,11 +172,7 @@ Protected endpoints require a JWT Bearer token.
 
 The saved Postman end-to-end run reports **30 passed and 0 failed** requests. The frontend production build also completes successfully with Vite.
 
-See:
-
-- `docs/STAGE 1/CODE0-DEVELOPMENT-LOG.md`
-- `docs/STAGE 2/CODE0-FRONTEND-DEVELOPMENT-LOG.md`
-- `RideRescue API - End-to-End Test.postman_test_run.json`
+See `RideRescue API - End-to-End Test.postman_test_run.json` and the Code0 development summary below.
 
 
 
@@ -249,4 +245,3 @@ The saved Postman workflow reports 30 passed and 0 failed tests:
 - [Postman test results](screenshots/postman-test-results.svg)
 
 The screenshots demonstrate the Code0-assisted development process, debugging activity, test-result evidence, and the documented Code0 UI issue.
-please find all related documentation of code0 in folder docs/stage1 / stage 2 with all nessary screen shots
