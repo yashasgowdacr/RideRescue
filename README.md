@@ -178,7 +178,7 @@ See:
 - `docs/STAGE 2/CODE0-FRONTEND-DEVELOPMENT-LOG.md`
 - `RideRescue API - End-to-End Test.postman_test_run.json`
 
-![Postman test result summary](docs/STAGE%201/postman-test-results.svg)
+
 
 ## Known Limitations
 
