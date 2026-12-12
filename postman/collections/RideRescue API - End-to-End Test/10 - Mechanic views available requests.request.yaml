@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/requests/available"
+method: GET
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{mechanicToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      
+      pm.test("Available requests return 200", function () { pm.response.to.have.status(200); });
+      const ids = pm.response.json().requests.map(r => r._id);
+      pm.test("Created request appears in available list", function () {
+        pm.expect(ids).to.include(pm.collectionVariables.get("requestId"));
+      });
+    language: text/javascript
+order: 10000

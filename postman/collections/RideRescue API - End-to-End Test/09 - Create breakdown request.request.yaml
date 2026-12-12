@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{baseUrl}}/api/requests"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{customerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "vehicleId": "{{vehicleId}}",
+      "issueType": "engine",
+      "description": "Test request: motorcycle will not start.",
+      "latitude": 12.9716,
+      "longitude": 77.5946,
+      "address": "Test location, Bengaluru"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      
+      pm.test("Assistance request created", function () { pm.response.to.have.status(201); });
+      const data = pm.response.json();
+      pm.collectionVariables.set("requestId", data.request._id);
+      pm.test("Request begins as pending", function () { pm.expect(data.request.status).to.eql("pending"); });
+    language: text/javascript
+order: 9000

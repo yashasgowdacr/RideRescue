@@ -1,0 +1,718 @@
+{
+  "info": {
+    "_postman_id": "b9f7f5e2-8d6a-4f0d-9a4a-ride-rescue",
+    "name": "RideRescue API - End-to-End Test",
+    "description": "Sequential Postman collection for testing RideRescue customer and mechanic workflows. Run requests in order using Collection Runner. Ensure the backend and MongoDB are running first.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "customerToken",
+      "value": ""
+    },
+    {
+      "key": "mechanicToken",
+      "value": ""
+    },
+    {
+      "key": "vehicleId",
+      "value": ""
+    },
+    {
+      "key": "requestId",
+      "value": ""
+    },
+    {
+      "key": "customerEmail",
+      "value": ""
+    },
+    {
+      "key": "mechanicEmail",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Health check",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": []
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"API responds with 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Welcome message is present\", function () {",
+              "  const data = pm.response.json();",
+              "  pm.expect(data.success).to.eql(true);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 - Register customer",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "register"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"RideRescue Test Customer\",\n  \"email\": \"customer-{{$timestamp}}@example.com\",\n  \"password\": \"TestPassword123!\",\n  \"phone\": \"9876543210\",\n  \"role\": \"customer\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Customer registration returns 201\", function () { pm.response.to.have.status(201); });",
+              "const data = pm.response.json();",
+              "pm.collectionVariables.set(\"customerToken\", data.token);",
+              "pm.collectionVariables.set(\"customerEmail\", data.user.email);",
+              "pm.test(\"Customer token was returned\", function () { pm.expect(data.token).to.be.a(\"string\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 - Get logged-in customer",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "me"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Authenticated profile returns 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Current user is customer\", function () {",
+              "  pm.expect(pm.response.json().user.role).to.eql(\"customer\");",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 - Add customer vehicle",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/vehicles",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "vehicles"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vehicleType\": \"motorcycle\",\n  \"brand\": \"Hero\",\n  \"model\": \"XPulse 210\",\n  \"registrationNumber\": \"KA01RR{{$timestamp}}\",\n  \"fuelType\": \"petrol\",\n  \"year\": 2025\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Vehicle created\", function () { pm.response.to.have.status(201); });",
+              "const data = pm.response.json();",
+              "pm.collectionVariables.set(\"vehicleId\", data.vehicle._id);",
+              "pm.test(\"Vehicle ID saved\", function () { pm.expect(data.vehicle._id).to.be.a(\"string\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 - List customer vehicles",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/vehicles",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "vehicles"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Vehicle list returns 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"At least one vehicle exists\", function () { pm.expect(pm.response.json().count).to.be.above(0); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 - Register mechanic",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/auth/register",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "register"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"RideRescue Test Mechanic\",\n  \"email\": \"mechanic-{{$timestamp}}@example.com\",\n  \"password\": \"TestPassword123!\",\n  \"phone\": \"9876543211\",\n  \"role\": \"mechanic\",\n  \"specializations\": [\n    \"motorcycle\",\n    \"engine\"\n  ],\n  \"serviceCategories\": [\n    \"engine\",\n    \"flat_tire\",\n    \"battery\",\n    \"general\"\n  ],\n  \"location\": {\n    \"latitude\": 12.9716,\n    \"longitude\": 77.5946\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Mechanic registration returns 201\", function () { pm.response.to.have.status(201); });",
+              "const data = pm.response.json();",
+              "pm.collectionVariables.set(\"mechanicToken\", data.token);",
+              "pm.collectionVariables.set(\"mechanicEmail\", data.user.email);",
+              "pm.test(\"Registered role is mechanic\", function () { pm.expect(data.user.role).to.eql(\"mechanic\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 - Set mechanic available",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{mechanicToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/mechanics/availability",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "mechanics",
+            "availability"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"isAvailable\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Mechanic availability updated\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Mechanic is available\", function () { pm.expect(pm.response.json().isAvailable).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 - Find nearby mechanics",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/mechanics/nearby?latitude=12.9716&longitude=77.5946&maxDistance=10000",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "mechanics",
+            "nearby?latitude=12.9716&longitude=77.5946&maxDistance=10000"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Nearby mechanic search returns 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Nearby mechanic list is returned\", function () { pm.expect(pm.response.json().mechanics).to.be.an(\"array\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 - Create breakdown request",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vehicleId\": \"{{vehicleId}}\",\n  \"issueType\": \"engine\",\n  \"description\": \"Test request: motorcycle will not start.\",\n  \"latitude\": 12.9716,\n  \"longitude\": 77.5946,\n  \"address\": \"Test location, Bengaluru\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Assistance request created\", function () { pm.response.to.have.status(201); });",
+              "const data = pm.response.json();",
+              "pm.collectionVariables.set(\"requestId\", data.request._id);",
+              "pm.test(\"Request begins as pending\", function () { pm.expect(data.request.status).to.eql(\"pending\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - Mechanic views available requests",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{mechanicToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/available",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "available"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Available requests return 200\", function () { pm.response.to.have.status(200); });",
+              "const ids = pm.response.json().requests.map(r => r._id);",
+              "pm.test(\"Created request appears in available list\", function () {",
+              "  pm.expect(ids).to.include(pm.collectionVariables.get(\"requestId\"));",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 - Mechanic accepts request",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{mechanicToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestId}}/accept",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestId}}",
+            "accept"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Request accepted\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Status is accepted\", function () { pm.expect(pm.response.json().request.status).to.eql(\"accepted\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 - Update request status to on_the_way",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{mechanicToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestId}}",
+            "status"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"on_the_way\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Status update to on_the_way succeeds\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Request status is on_the_way\", function () { pm.expect(pm.response.json().request.status).to.eql(\"on_the_way\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 - Update request status to in_progress",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{mechanicToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestId}}",
+            "status"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"in_progress\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Status update to in_progress succeeds\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Request status is in_progress\", function () { pm.expect(pm.response.json().request.status).to.eql(\"in_progress\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 - Update request status to completed",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{mechanicToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/{{requestId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "{{requestId}}",
+            "status"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"completed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Status update to completed succeeds\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"Request status is completed\", function () { pm.expect(pm.response.json().request.status).to.eql(\"completed\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 - Customer views request history",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{customerToken}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/requests/my",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "requests",
+            "my"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "",
+              "pm.test(\"Customer request history returns 200\", function () { pm.response.to.have.status(200); });",
+              "const ids = pm.response.json().requests.map(r => r._id);",
+              "pm.test(\"Completed request appears in history\", function () {",
+              "  pm.expect(ids).to.include(pm.collectionVariables.get(\"requestId\"));",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

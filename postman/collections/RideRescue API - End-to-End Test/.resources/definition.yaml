@@ -1,0 +1,10 @@
+$kind: collection
+description: Sequential Postman collection for testing RideRescue customer and mechanic workflows. Run requests in order using Collection Runner. Ensure the backend and MongoDB are running first.
+variables:
+  baseUrl: http://localhost:5000
+  customerToken: ""
+  mechanicToken: ""
+  vehicleId: ""
+  requestId: ""
+  customerEmail: ""
+  mechanicEmail: ""

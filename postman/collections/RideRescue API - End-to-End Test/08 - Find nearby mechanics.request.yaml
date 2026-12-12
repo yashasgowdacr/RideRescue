@@ -1,0 +1,18 @@
+$kind: http-request
+url: "{{baseUrl}}/api/mechanics/nearby?latitude=12.9716&longitude=77.5946&maxDistance=10000"
+method: GET
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{customerToken}}
+queryParams:
+  latitude: "12.9716"
+  longitude: "77.5946"
+  maxDistance: "10000"
+scripts:
+  - type: afterResponse
+    code: |-
+      
+      pm.test("Nearby mechanic search returns 200", function () { pm.response.to.have.status(200); });
+      pm.test("Nearby mechanic list is returned", function () { pm.expect(pm.response.json().mechanics).to.be.an("array"); });
+    language: text/javascript
+order: 8000

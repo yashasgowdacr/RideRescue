@@ -1,0 +1,66 @@
+{
+	"id": "6b1c5c63254301612c7586bb",
+	"name": "RideRescue API - End-to-End Test",
+	"timestamp": "2026-12-11T20:26:14.547Z",
+	"collection_id": "7AcFABD90a2E485FBa4FbdaF",
+	"folder_id": 0,
+	"environment_id": "0",
+	"totalPass": 30,
+	"delay": 0,
+	"persist": true,
+	"status": "finished",
+	"startedAt": "2026-12-11T20:26:11.692Z",
+	"totalFail": 0,
+	"results": [],
+	"count": 1,
+	"totalTime": 0,
+	"collection": {
+		"requests": [
+			{
+				"id": "872892c86A6dF5cecEC9bA24"
+			},
+			{
+				"id": "bED4fd4d0DDfcB08047CDAcc"
+			},
+			{
+				"id": "40f6091a486314C010bF7c5c"
+			},
+			{
+				"id": "ecF5BDe4a8146d8B8Fb5802c"
+			},
+			{
+				"id": "0AbCE16b715dAcB599DAAdD5"
+			},
+			{
+				"id": "1bDc1DED86aEE6F4E15Cef59"
+			},
+			{
+				"id": "AaA2Edef9Ef8454e1bCabF53"
+			},
+			{
+				"id": "3D8f2f1dE17ABCE21BBb32C5"
+			},
+			{
+				"id": "E48CDE4E98f4A548603cC339"
+			},
+			{
+				"id": "Efcb7AC7ABb9aE5DEF93113b"
+			},
+			{
+				"id": "EBCfeC1bdFD9fd8ae988c2c3"
+			},
+			{
+				"id": "bA1dFa45d582388e6D82E841"
+			},
+			{
+				"id": "576908dDfd33ffA418b36CDf"
+			},
+			{
+				"id": "f05Eec5a1BCaBc2B3ceCFFb1"
+			},
+			{
+				"id": "6a5b3D8B20C939D48eDBaefF"
+			}
+		]
+	}
+}

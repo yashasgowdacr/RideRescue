@@ -1,0 +1,26 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "RideRescue Test Customer",
+      "email": "customer-{{$timestamp}}@example.com",
+      "password": "TestPassword123!",
+      "phone": "9876543210",
+      "role": "customer"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      
+      pm.test("Customer registration returns 201", function () { pm.response.to.have.status(201); });
+      const data = pm.response.json();
+      pm.collectionVariables.set("customerToken", data.token);
+      pm.collectionVariables.set("customerEmail", data.user.email);
+      pm.test("Customer token was returned", function () { pm.expect(data.token).to.be.a("string"); });
+    language: text/javascript
+order: 2000

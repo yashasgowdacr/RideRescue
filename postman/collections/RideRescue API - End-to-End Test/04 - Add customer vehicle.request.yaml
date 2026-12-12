@@ -1,0 +1,27 @@
+$kind: http-request
+url: "{{baseUrl}}/api/vehicles"
+method: POST
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{customerToken}}
+body:
+  type: json
+  content: |-
+    {
+      "vehicleType": "motorcycle",
+      "brand": "Hero",
+      "model": "XPulse 210",
+      "registrationNumber": "KA01RR{{$timestamp}}",
+      "fuelType": "petrol",
+      "year": 2025
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      
+      pm.test("Vehicle created", function () { pm.response.to.have.status(201); });
+      const data = pm.response.json();
+      pm.collectionVariables.set("vehicleId", data.vehicle._id);
+      pm.test("Vehicle ID saved", function () { pm.expect(data.vehicle._id).to.be.a("string"); });
+    language: text/javascript
+order: 4000

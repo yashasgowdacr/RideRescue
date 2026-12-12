@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/requests/{{requestId}}/accept"
+method: PATCH
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{mechanicToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      
+      pm.test("Request accepted", function () { pm.response.to.have.status(200); });
+      pm.test("Status is accepted", function () { pm.expect(pm.response.json().request.status).to.eql("accepted"); });
+    language: text/javascript
+order: 11000

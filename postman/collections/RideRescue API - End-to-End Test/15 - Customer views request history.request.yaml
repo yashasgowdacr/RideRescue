@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/api/requests/my"
+method: GET
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{customerToken}}
+scripts:
+  - type: afterResponse
+    code: |-
+      
+      pm.test("Customer request history returns 200", function () { pm.response.to.have.status(200); });
+      const ids = pm.response.json().requests.map(r => r._id);
+      pm.test("Completed request appears in history", function () {
+        pm.expect(ids).to.include(pm.collectionVariables.get("requestId"));
+      });
+    language: text/javascript
+order: 15000

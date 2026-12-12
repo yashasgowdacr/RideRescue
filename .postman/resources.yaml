@@ -1,6 +1,10 @@
 # Use this workspace to collaborate
 workspace:
-  id: 90837df9-e359-4967-85d9-8d2ee3b6d7a9
+  id: 1d065b1b-ef9c-430d-8425-c90df53a8822
+
+cloudResources:
+  collections:
+    ../postman/collections/RideRescue API - End-to-End Test: 528d7455-9ba1-4012-8e98-984ef0535157
 
 # All resources in the `postman/` folder are automatically registered in Local View.
 # Point to additional files outside the `postman/` folder to register them individually. Example:

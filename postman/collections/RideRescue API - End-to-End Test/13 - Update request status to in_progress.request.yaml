@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/requests/{{requestId}}/status"
+method: PATCH
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{mechanicToken}}
+body:
+  type: json
+  content: |-
+    {
+      "status": "in_progress"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      
+      pm.test("Status update to in_progress succeeds", function () { pm.response.to.have.status(200); });
+      pm.test("Request status is in_progress", function () { pm.expect(pm.response.json().request.status).to.eql("in_progress"); });
+    language: text/javascript
+order: 13000

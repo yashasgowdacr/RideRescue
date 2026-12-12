@@ -1,0 +1,20 @@
+$kind: http-request
+url: "{{baseUrl}}/api/requests/{{requestId}}/status"
+method: PATCH
+headers:
+  Content-Type: application/json
+  Authorization: Bearer {{mechanicToken}}
+body:
+  type: json
+  content: |-
+    {
+      "status": "on_the_way"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      
+      pm.test("Status update to on_the_way succeeds", function () { pm.response.to.have.status(200); });
+      pm.test("Request status is on_the_way", function () { pm.expect(pm.response.json().request.status).to.eql("on_the_way"); });
+    language: text/javascript
+order: 12000

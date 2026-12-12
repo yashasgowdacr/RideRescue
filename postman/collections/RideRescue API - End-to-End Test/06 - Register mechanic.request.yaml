@@ -1,0 +1,40 @@
+$kind: http-request
+url: "{{baseUrl}}/api/auth/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "RideRescue Test Mechanic",
+      "email": "mechanic-{{$timestamp}}@example.com",
+      "password": "TestPassword123!",
+      "phone": "9876543211",
+      "role": "mechanic",
+      "specializations": [
+        "motorcycle",
+        "engine"
+      ],
+      "serviceCategories": [
+        "engine",
+        "flat_tire",
+        "battery",
+        "general"
+      ],
+      "location": {
+        "latitude": 12.9716,
+        "longitude": 77.5946
+      }
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      
+      pm.test("Mechanic registration returns 201", function () { pm.response.to.have.status(201); });
+      const data = pm.response.json();
+      pm.collectionVariables.set("mechanicToken", data.token);
+      pm.collectionVariables.set("mechanicEmail", data.user.email);
+      pm.test("Registered role is mechanic", function () { pm.expect(data.user.role).to.eql("mechanic"); });
+    language: text/javascript
+order: 6000
