@@ -2,6 +2,12 @@
 
 > Stranded on the road? Help is on the way.
 
+## Live Demo
+
+[Open RideRescue](https://ride-rescue-alpha.vercel.app/)
+
+The deployed frontend is available at **https://ride-rescue-alpha.vercel.app/**.
+
 RideRescue is a MERN application that connects drivers with nearby roadside-assistance mechanics. Customers manage vehicles, create assistance requests, follow service progress, and rate completed services. Mechanics manage availability, discover requests within their workflow, accept jobs, update service status, and maintain their service profile.
 
 ## Problem and Objectives
